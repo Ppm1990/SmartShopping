@@ -13,6 +13,7 @@ const state = {
 
 const elements = {
   listNav: document.querySelector("#list-nav"),
+  mobileListSelect: document.querySelector("#mobile-list-select"),
   listTitle: document.querySelector("#list-title"),
   itemCount: document.querySelector("#item-count"),
   addForm: document.querySelector("#add-form"),
@@ -123,6 +124,7 @@ function render() {
 
 function renderLists() {
   const fragment = document.createDocumentFragment();
+  const mobileFragment = document.createDocumentFragment();
   for (const list of state.data.lists) {
     const button = makeElement("button", "list-button");
     button.type = "button";
@@ -139,8 +141,13 @@ function renderLists() {
       await perform(() => refresh(true));
     });
     fragment.append(button);
+    const option = makeElement("option", "", `${list.icon} ${list.name}`);
+    option.value = String(list.id);
+    mobileFragment.append(option);
   }
   elements.listNav.replaceChildren(fragment);
+  elements.mobileListSelect.replaceChildren(mobileFragment);
+  elements.mobileListSelect.value = String(state.data.selected_list_id);
 }
 
 function renderHeading() {
@@ -238,8 +245,14 @@ function renderItems() {
     });
 
     const copy = makeElement("div", "item-copy");
-    copy.append(makeElement("span", "item-name", item.name));
-    if (item.quantity) copy.append(makeElement("span", "item-quantity", item.quantity));
+    const nameLine = makeElement("div", "item-name-line");
+    nameLine.append(makeElement("span", "item-name", item.name));
+    if (item.quantity) nameLine.append(makeElement("span", "item-quantity", item.quantity));
+    copy.append(nameLine);
+    const lastPurchased = formatPurchaseDate(item.last_purchased_at);
+    if (lastPurchased) {
+      copy.append(makeElement("span", "item-last-purchased", `zuletzt: ${lastPurchased}`));
+    }
     row.append(checkbox, copy);
 
     const remove = makeElement("button", "icon-button", "×");
@@ -267,6 +280,20 @@ function renderItems() {
 
 function normalize(value) {
   return value.normalize("NFKC").trim().toLocaleLowerCase("de-DE");
+}
+
+function formatPurchaseDate(value) {
+  if (!value) return "";
+  const isoValue = value.includes("T") ? value : value.replace(" ", "T");
+  const hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/.test(isoValue);
+  const date = new Date(hasTimezone ? isoValue : `${isoValue}Z`);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("de-DE", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "Europe/Berlin",
+  }).format(date);
 }
 
 function hideSuggestions() {
@@ -447,6 +474,12 @@ elements.itemName.addEventListener("keydown", (event) => {
 
 document.addEventListener("pointerdown", (event) => {
   if (!elements.autocomplete.contains(event.target)) hideSuggestions();
+});
+
+elements.mobileListSelect.addEventListener("change", async () => {
+  state.selectedListId = Number(elements.mobileListSelect.value);
+  state.selectedStoreId = null;
+  await perform(() => refresh(true));
 });
 
 elements.storeSelect.addEventListener("change", async () => {

@@ -79,12 +79,12 @@ class FrontendTest(unittest.TestCase):
         self.assertIn("event.key === \"Enter\"", self.javascript)
 
     def test_frontend_files_are_versioned(self):
-        self.assertIn("/static/app.js?v=0.2.0", self.html)
-        self.assertIn("/static/styles.css?v=0.2.0", self.html)
-        self.assertIn("SmartShopping 0.2.0", self.html)
+        self.assertIn("/static/app.js?v=0.3.0", self.html)
+        self.assertIn("/static/styles.css?v=0.3.0", self.html)
+        self.assertIn("SmartShopping 0.3.0", self.html)
 
     def test_docker_image_is_versioned_for_rebuilds(self):
-        self.assertIn("image: smartshopping:0.2.0", self.compose)
+        self.assertIn("image: smartshopping:0.3.0", self.compose)
         self.assertIn("pull_policy: build", self.compose)
 
     def test_position_numbers_are_not_displayed(self):
@@ -93,9 +93,21 @@ class FrontendTest(unittest.TestCase):
         self.assertNotIn("position-badge", self.css)
         self.assertNotIn("item.position", self.javascript)
 
+    def test_mobile_list_selector_is_available(self):
+        self.assertIn("mobile-list-select", self.parser.ids)
+        self.assertIn("elements.mobileListSelect.replaceChildren", self.javascript)
+        self.assertIn("elements.mobileListSelect.addEventListener(\"change\"", self.javascript)
+        self.assertIn(".mobile-list-picker", self.css)
+        self.assertIn("grid-template-columns: auto minmax(0, 1fr)", self.css)
+
     def test_last_purchased_attribute_is_available_for_later_details(self):
         self.assertIn("row.dataset.lastPurchasedAt = item.last_purchased_at", self.javascript)
         self.assertIn("option.dataset.lastPurchasedAt = item.last_purchased_at", self.javascript)
+        self.assertIn("function formatPurchaseDate", self.javascript)
+        self.assertIn("timeZone: \"Europe/Berlin\"", self.javascript)
+        self.assertIn("item-last-purchased", self.javascript)
+        self.assertIn("item-last-purchased", self.css)
+        self.assertIn("zuletzt: ${lastPurchased}", self.javascript)
         self.assertIn("Zuletzt gekauft", self.html)
 
     def test_all_javascript_id_selectors_exist(self):

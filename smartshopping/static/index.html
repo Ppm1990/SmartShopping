@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#175c45">
   <meta name="description" content="Gemeinsame Einkaufslisten, die für jeden Laden die richtige Reihenfolge lernen.">
   <title>SmartShopping</title>
-  <link rel="stylesheet" href="/static/styles.css?v=0.2.0">
-  <script src="/static/app.js?v=0.2.0" defer></script>
+  <link rel="stylesheet" href="/static/styles.css?v=0.3.0">
+  <script src="/static/app.js?v=0.3.0" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -45,6 +45,10 @@
       <div id="error-banner" class="error-banner" role="alert" hidden></div>
 
       <section class="panel list-panel">
+        <div class="mobile-list-picker">
+          <label for="mobile-list-select">Liste</label>
+          <select id="mobile-list-select" aria-label="Einkaufsliste auswählen"></select>
+        </div>
         <div class="section-heading">
           <div>
             <p class="eyebrow">Einkaufsliste</p>
@@ -93,7 +97,7 @@
     </section>
   </main>
 
-  <footer class="footer">SmartShopping 0.2.0 · Änderungen werden automatisch abgeglichen.</footer>
+  <footer class="footer">SmartShopping 0.3.0 · Änderungen werden automatisch abgeglichen.</footer>
 
   <div id="settings-modal" class="modal" hidden>
     <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1">
@@ -119,7 +123,7 @@
         </section>
         <section class="settings-section">
           <h3>Einkaufsinformationen</h3>
-          <p class="settings-description">„Zuletzt gekauft“ wird beim Abhaken in den Einkaufswagen gespeichert und steht für eine spätere Detailansicht bereit.</p>
+          <p class="settings-description">„Zuletzt gekauft“ wird beim Abhaken in den Einkaufswagen gespeichert und unter dem Artikel angezeigt.</p>
         </section>
       </div>
     </section>

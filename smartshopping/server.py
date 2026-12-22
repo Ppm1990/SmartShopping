@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
+from . import __version__
 from .database import ConflictError, Database, NotFoundError, ValidationError
 
 
@@ -35,7 +36,7 @@ class SmartShoppingServer(ThreadingHTTPServer):
 
 class ApiHandler(BaseHTTPRequestHandler):
     server: SmartShoppingServer
-    server_version = "SmartShopping/0.1"
+    server_version = f"SmartShopping/{__version__}"
 
     def do_GET(self) -> None:
         self._dispatch("GET")
@@ -64,7 +65,7 @@ class ApiHandler(BaseHTTPRequestHandler):
         path = parsed.path
 
         if method == "GET" and path == "/api/health":
-            self._send_json({"status": "ok"})
+            self._send_json({"status": "ok", "version": __version__})
             return
         if method == "GET" and path == "/api/state":
             query = parse_qs(parsed.query)

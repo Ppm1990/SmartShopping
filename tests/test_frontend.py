@@ -49,6 +49,7 @@ class FrontendTest(unittest.TestCase):
         cls.html = (static / "index.html").read_text()
         cls.javascript = (static / "app.js").read_text()
         cls.css = (static / "styles.css").read_text()
+        cls.compose = (Path(__file__).parents[1] / "docker-compose.yml").read_text()
         cls.parser = FrontendParser()
         cls.parser.feed(cls.html)
 
@@ -81,6 +82,9 @@ class FrontendTest(unittest.TestCase):
         self.assertIn("/static/app.js?v=0.2.0", self.html)
         self.assertIn("/static/styles.css?v=0.2.0", self.html)
         self.assertIn("SmartShopping 0.2.0", self.html)
+
+    def test_docker_image_is_versioned_for_rebuilds(self):
+        self.assertIn("image: smartshopping:0.2.0", self.compose)
 
     def test_position_numbers_are_not_displayed(self):
         self.assertNotIn("position-badge", self.html)

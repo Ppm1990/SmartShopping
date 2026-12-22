@@ -1,7 +1,7 @@
 services:
   app:
     build: .
-    image: smartshopping:0.3.1
+    image: smartshopping:0.3.2
     pull_policy: build
     restart: unless-stopped
     environment:

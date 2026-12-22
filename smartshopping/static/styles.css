@@ -789,7 +789,7 @@ h3 {
     border-radius: 10px;
     background: #fbfcfa;
     color: var(--text);
-    font-size: 14px;
+    font-size: 16px;
   }
 
   .panel {
@@ -811,7 +811,7 @@ h3 {
   .field input,
   .field select {
     padding: 7px 9px;
-    font-size: 14px;
+    font-size: 16px;
   }
 
   .add-button {

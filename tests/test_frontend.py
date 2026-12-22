@@ -79,12 +79,12 @@ class FrontendTest(unittest.TestCase):
         self.assertIn("event.key === \"Enter\"", self.javascript)
 
     def test_frontend_files_are_versioned(self):
-        self.assertIn("/static/app.js?v=0.3.1", self.html)
-        self.assertIn("/static/styles.css?v=0.3.1", self.html)
-        self.assertIn("SmartShopping 0.3.1", self.html)
+        self.assertIn("/static/app.js?v=0.3.2", self.html)
+        self.assertIn("/static/styles.css?v=0.3.2", self.html)
+        self.assertIn("SmartShopping 0.3.2", self.html)
 
     def test_docker_image_is_versioned_for_rebuilds(self):
-        self.assertIn("image: smartshopping:0.3.1", self.compose)
+        self.assertIn("image: smartshopping:0.3.2", self.compose)
         self.assertIn("pull_policy: build", self.compose)
 
     def test_position_numbers_are_not_displayed(self):
@@ -99,6 +99,13 @@ class FrontendTest(unittest.TestCase):
         self.assertIn("elements.mobileListSelect.addEventListener(\"change\"", self.javascript)
         self.assertIn(".mobile-list-picker", self.css)
         self.assertIn("grid-template-columns: auto minmax(0, 1fr)", self.css)
+
+    def test_mobile_fields_use_ios_zoom_safe_font_size(self):
+        mobile_css = self.css.split("@media (max-width: 760px)", 1)[1]
+        self.assertGreaterEqual(mobile_css.count("font-size: 16px"), 2)
+        self.assertNotIn("padding: 7px 9px;\n    font-size: 14px", mobile_css)
+        self.assertNotIn("maximum-scale", self.html)
+        self.assertNotIn("user-scalable", self.html)
 
     def test_last_purchased_info_opens_on_long_press(self):
         self.assertIn("item-info-popup", self.parser.ids)

@@ -24,7 +24,7 @@ Vorausgesetzt werden Docker und das Docker-Compose-Plugin. Für ein Git-Deployme
 docker compose up --build
 ```
 
-Danach ist die App unter [http://localhost:8082](http://localhost:8082) erreichbar. Beim ersten Start wird eine SQLite-Datenbank im benannten Volume `smartshopping-data` angelegt. Die Daten bleiben bei einem Neustart erhalten.
+Danach ist die App unter [http://192.168.0.85:8082](http://192.168.0.85:8082) erreichbar. Die Compose-Datei ist für diesen privaten Server vorkonfiguriert. Beim ersten Start wird eine SQLite-Datenbank im benannten Volume `smartshopping-data` angelegt. Die Daten bleiben bei einem Neustart erhalten.
 
 Zum Stoppen:
 
@@ -36,7 +36,7 @@ Das Volume und damit die Daten bleiben dabei erhalten.
 
 ### Zugriff für die Familie im Heimnetz
 
-Standardmäßig ist der Port nur an `127.0.0.1` gebunden. Für den Zugriff von anderen Geräten im eigenen Heimnetz kann in einer lokalen `.env`-Datei die private IP-Adresse des Servers gesetzt werden:
+Die Docker-Konfiguration verwendet standardmäßig die private Adresse `192.168.0.85`; eine zusätzliche Environment Variable ist dafür nicht erforderlich. Für einen anderen Server kann in einer lokalen `.env`-Datei eine abweichende private IP-Adresse gesetzt werden:
 
 ```bash
 BIND_ADDRESS=192.168.1.20

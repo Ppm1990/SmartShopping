@@ -85,6 +85,7 @@ class FrontendTest(unittest.TestCase):
 
     def test_docker_image_is_versioned_for_rebuilds(self):
         self.assertIn("image: smartshopping:0.2.0", self.compose)
+        self.assertIn("pull_policy: build", self.compose)
 
     def test_position_numbers_are_not_displayed(self):
         self.assertNotIn("position-badge", self.html)

@@ -274,6 +274,10 @@ h3 {
   box-shadow: var(--shadow);
 }
 
+.mobile-list-picker {
+  display: none;
+}
+
 .section-heading,
 .list-subheading,
 .modal-header {
@@ -515,9 +519,24 @@ h3 {
 .item-copy {
   display: flex;
   flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  min-width: 0;
+}
+
+.item-name-line {
+  display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 8px;
   min-width: 0;
+}
+
+.item-last-purchased {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.25;
 }
 
 .item-name {
@@ -710,28 +729,31 @@ h3 {
   }
 
   .sidebar {
-    margin-bottom: 10px;
-    padding: 7px;
-    overflow-x: auto;
-    border-radius: 14px;
-  }
-
-  .sidebar > .eyebrow,
-  .sidebar > h2,
-  .family-note {
     display: none;
   }
 
-  .list-nav {
-    display: flex;
-    gap: 6px;
+  .mobile-list-picker {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 12px;
   }
 
-  .list-button {
-    grid-template-columns: 22px auto auto;
-    flex: 1 0 auto;
-    min-width: 128px;
+  .mobile-list-picker label {
+    font-size: 13px;
+    font-weight: 750;
+  }
+
+  .mobile-list-picker select {
+    width: 100%;
     min-height: 40px;
+    padding: 7px 9px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fbfcfa;
+    color: var(--text);
+    font-size: 14px;
   }
 
   .panel {

@@ -533,10 +533,18 @@ h3 {
   min-width: 0;
 }
 
-.item-last-purchased {
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.25;
+.item-info-trigger {
+  cursor: default;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.item-info-trigger:focus-visible {
+  outline: 3px solid rgba(23, 92, 69, 0.28);
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 
 .item-name {
@@ -615,6 +623,34 @@ h3 {
   color: var(--muted);
   font-size: 11px;
   text-align: center;
+}
+
+.item-info-popup {
+  position: fixed;
+  z-index: 150;
+  bottom: 22px;
+  left: 50%;
+  display: grid;
+  gap: 3px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 11px 15px;
+  transform: translateX(-50%);
+  border-radius: 12px;
+  background: var(--text);
+  color: white;
+  box-shadow: 0 12px 35px rgba(24, 51, 42, 0.25);
+  pointer-events: none;
+}
+
+#item-info-name {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+#item-info-purchase {
+  color: #dce4dc;
+  font-size: 12px;
 }
 
 .modal {

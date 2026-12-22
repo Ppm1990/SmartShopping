@@ -45,7 +45,7 @@ class ServerTest(unittest.TestCase):
     def test_health_and_frontend_are_served_on_loopback(self):
         status, payload, _ = self.request("GET", "/api/health")
         self.assertEqual(status, 200)
-        self.assertEqual(payload, {"status": "ok", "version": "0.3.0"})
+        self.assertEqual(payload, {"status": "ok", "version": "0.3.1"})
 
         status, payload, headers = self.request("GET", "/")
         self.assertEqual(status, 200)
@@ -54,7 +54,7 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(headers["X-Content-Type-Options"], "nosniff")
         self.assertEqual(headers["Cache-Control"], "no-store")
 
-        status, _, headers = self.request("GET", "/static/app.js?v=0.3.0")
+        status, _, headers = self.request("GET", "/static/app.js?v=0.3.1")
         self.assertEqual(status, 200)
         self.assertEqual(headers["Cache-Control"], "no-store")
 

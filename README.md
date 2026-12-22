@@ -10,7 +10,7 @@ Ein erster gemeinsamer Einkaufszettel-Prototyp für die Familie. Die Web-App ver
 - Direktes Hinzufügen per Klick oder Tastatur auf einen Vorschlag; das Eingabefeld wird danach geleert
 - Settings-Menü für die Ladenverwaltung außerhalb der Hauptansicht
 - Artikel mit optionaler Mengenangabe hinzufügen und entfernen, ohne sichtbare Positionsnummern
-- Kleines „Zuletzt: TT.MM.JJJJ“ unter bereits gekauften Artikeln; der Zeitpunkt wird beim Abhaken gespeichert und bestehende Datenbanken werden migriert
+- „Zuletzt gekauft“ als Popup beim langen Drücken auf einen Artikel; das Popup schließt beim Loslassen sofort und bestehende Datenbanken werden migriert
 - Einkaufsmodus mit Abhaken in der tatsächlichen Reihenfolge
 - Getrenntes Sortierlernen pro Filiale, beispielsweise REWE Stadt A und ALDI Stadt B
 - Gemeinsame Aktualisierung aller verbundenen Geräte durch automatische Abfrage alle drei Sekunden
@@ -21,7 +21,7 @@ Neue Artikel stehen zunächst hinter den bereits gelernten Artikeln. Die Reihenf
 
 ## Mit Docker starten
 
-Vorausgesetzt werden Docker und das Docker-Compose-Plugin. Für ein Git-Deployment in Portainer ist als **Compose path** `docker-compose.yml` einzutragen; die Datei liegt im Repository-Stammverzeichnis. Das Image ist mit `smartshopping:0.3.0` versioniert und verwendet `pull_policy: build` für lokale Builds ohne Registry. Bei künftigen Releases wird dieses Tag erhöht. In Portainer muss **Re-pull image and redeploy** deaktiviert bleiben, da kein Image aus einer Registry geladen wird. Die laufende Version zeigt `/api/health`.
+Vorausgesetzt werden Docker und das Docker-Compose-Plugin. Für ein Git-Deployment in Portainer ist als **Compose path** `docker-compose.yml` einzutragen; die Datei liegt im Repository-Stammverzeichnis. Das Image ist mit `smartshopping:0.3.1` versioniert und verwendet `pull_policy: build` für lokale Builds ohne Registry. Bei künftigen Releases wird dieses Tag erhöht. In Portainer muss **Re-pull image and redeploy** deaktiviert bleiben, da kein Image aus einer Registry geladen wird. Die laufende Version zeigt `/api/health`.
 
 ```bash
 docker compose up --build
@@ -60,7 +60,8 @@ Die Adresse muss zur tatsächlichen privaten Netzwerkkonfiguration passen. Der P
 3. Über **Einstellungen** bei Bedarf eigene Filialen anlegen oder entfernen.
 4. Den Laden auswählen und **Start** wählen.
 5. Artikel in der tatsächlichen Reihenfolge abhaken, in der sie in den Wagen gelegt werden. Dabei wird auch „Zuletzt gekauft“ gespeichert.
-6. **Fertig** wählen. Die beobachtete Reihenfolge wird für genau diesen Laden gespeichert.
+6. Für Artikelinfos einen Artikel etwa eine halbe Sekunde lang drücken. Das Popup zeigt „Zuletzt gekauft“ und schließt beim Loslassen sofort.
+7. **Fertig** wählen. Die beobachtete Reihenfolge wird für genau diesen Laden gespeichert.
 
 ## Ohne Docker entwickeln
 

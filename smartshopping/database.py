@@ -340,7 +340,7 @@ class Database:
             item for _, item in sorted(enumerate(items), key=sort_key)
         ]
         result = []
-        for position, item in enumerate(sorted_items, start=1):
+        for item in sorted_items:
             stat = stats.get(item["normalized_name"])
             result.append(
                 {
@@ -350,7 +350,6 @@ class Database:
                     "checked": bool(item["checked"]),
                     "learned": stat is not None,
                     "last_purchased_at": item["last_purchased_at"],
-                    "position": position,
                 }
             )
         return result

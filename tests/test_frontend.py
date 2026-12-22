@@ -77,6 +77,11 @@ class FrontendTest(unittest.TestCase):
         self.assertIn("hideSuggestions()", self.javascript)
         self.assertIn("event.key === \"Enter\"", self.javascript)
 
+    def test_frontend_files_are_versioned(self):
+        self.assertIn("/static/app.js?v=0.2.0", self.html)
+        self.assertIn("/static/styles.css?v=0.2.0", self.html)
+        self.assertIn("SmartShopping 0.2.0", self.html)
+
     def test_position_numbers_are_not_displayed(self):
         self.assertNotIn("position-badge", self.html)
         self.assertNotIn("position-badge", self.javascript)

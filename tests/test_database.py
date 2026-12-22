@@ -49,6 +49,7 @@ class DatabaseTest(unittest.TestCase):
         self.assertEqual(len(state["items"]), 1)
         self.assertEqual(state["items"][0]["name"], "Kidneybohnen")
         self.assertEqual(state["items"][0]["quantity"], "2 Dosen")
+        self.assertNotIn("position", state["items"][0])
 
         with self.assertRaises(ConflictError):
             self.database.add_item(list_id, "kidneybohnen")

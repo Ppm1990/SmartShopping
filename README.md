@@ -5,9 +5,11 @@ Ein erster gemeinsamer Einkaufszettel-Prototyp für die Familie. Die Web-App ver
 ## Funktionen
 
 - Vier vorgegebene Listen mit Beispiel-Läden und Artikelvorschlägen
-- Autovervollständigung, auch für bereits erledigte Artikel
-- Artikel mit optionaler Mengenangabe hinzufügen und entfernen
-- Eigene Läden je Liste anlegen und löschen
+- Kompakte Hauptansicht mit Artikel und Menge in einer Zeile
+- Direktes Hinzufügen per Klick oder Tastatur auf einen Vorschlag; das Eingabefeld wird danach geleert
+- Settings-Menü für die Ladenverwaltung außerhalb der Hauptansicht
+- Artikel mit optionaler Mengenangabe hinzufügen und entfernen, ohne sichtbare Positionsnummern
+- Gespeichertes „Zuletzt gekauft“-Datum beim Abhaken in den Einkaufswagen, inklusive Migration bestehender Datenbanken
 - Einkaufsmodus mit Abhaken in der tatsächlichen Reihenfolge
 - Getrenntes Sortierlernen pro Filiale, beispielsweise REWE Stadt A und ALDI Stadt B
 - Gemeinsame Aktualisierung aller verbundenen Geräte durch automatische Abfrage alle drei Sekunden
@@ -53,11 +55,11 @@ Die Adresse muss zur tatsächlichen privaten Netzwerkkonfiguration passen. Der P
 ## Bedienen
 
 1. Links beziehungsweise oben eine Liste auswählen.
-2. Artikel oben eingeben; bekannte Artikel erscheinen als Vorschlag.
-3. Unter **Läden verwalten** bei Bedarf eigene Filialen anlegen.
-4. Den Laden auswählen und **Einkauf starten** wählen.
-5. Artikel in der tatsächlichen Reihenfolge abhaken, in der sie in den Wagen gelegt werden.
-6. **Einkauf abschließen** wählen. Die beobachtete Reihenfolge wird für genau diesen Laden gespeichert.
+2. Einen Artikel eingeben. Ein angeklickter Vorschlag wird sofort hinzugefügt; bei freiem Text verwendet **Enter** oder **Hinzufügen** den eingegebenen Namen. Danach ist das Feld wieder leer.
+3. Über **Einstellungen** bei Bedarf eigene Filialen anlegen oder entfernen.
+4. Den Laden auswählen und **Start** wählen.
+5. Artikel in der tatsächlichen Reihenfolge abhaken, in der sie in den Wagen gelegt werden. Dabei wird auch „Zuletzt gekauft“ gespeichert.
+6. **Fertig** wählen. Die beobachtete Reihenfolge wird für genau diesen Laden gespeichert.
 
 ## Ohne Docker entwickeln
 
@@ -75,7 +77,7 @@ Der Entwicklungsserver bindet standardmäßig nur an `127.0.0.1:8080`. Die Daten
 python3 -m unittest discover -s tests -v
 ```
 
-Die Tests decken Artikel-Normalisierung, Vorschläge, ladenbezogene Sortierprofile, gemeinsame Lernstände, Abbrechen und Abschließen von Einkäufen sowie den HTTP-Ablauf ab. Der HTTP-Testserver bindet ausschließlich an Loopback.
+Die Tests decken Artikel-Normalisierung, Direktvorschläge, die kompakte Oberfläche, Settings, ladenbezogene Sortierprofile, „Zuletzt gekauft“ einschließlich Datenbankmigration, gemeinsame Lernstände sowie den HTTP-Ablauf ab. Der HTTP-Testserver bindet ausschließlich an Loopback.
 
 ## Bewusste Grenzen des Prototyps
 

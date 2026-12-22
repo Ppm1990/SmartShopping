@@ -6,6 +6,9 @@ const state = {
   selectedStoreId: Number(localStorage.getItem("smartshopping-store")) || null,
   serialized: "",
   busy: false,
+  currentSuggestions: [],
+  suggestionIndex: -1,
+  settingsPreviousFocus: null,
 };
 
 const elements = {
@@ -15,21 +18,25 @@ const elements = {
   addForm: document.querySelector("#add-form"),
   itemName: document.querySelector("#item-name"),
   itemQuantity: document.querySelector("#item-quantity"),
-  suggestions: document.querySelector("#item-suggestions"),
+  autocomplete: document.querySelector(".autocomplete"),
+  suggestionList: document.querySelector("#suggestion-list"),
   storeSelect: document.querySelector("#store-select"),
   runButton: document.querySelector("#run-button"),
   cancelRunButton: document.querySelector("#cancel-run-button"),
   storeHint: document.querySelector("#store-hint"),
-  learningSummary: document.querySelector("#learning-summary"),
   storeList: document.querySelector("#store-list"),
   storeForm: document.querySelector("#store-form"),
   storeName: document.querySelector("#store-name"),
+  settingsListName: document.querySelector("#settings-list-name"),
   sortHint: document.querySelector("#sort-hint"),
   itemList: document.querySelector("#item-list"),
   emptyState: document.querySelector("#empty-state"),
   errorBanner: document.querySelector("#error-banner"),
   syncStatus: document.querySelector("#sync-status"),
   syncLabel: document.querySelector("#sync-label"),
+  settingsButton: document.querySelector("#settings-button"),
+  settingsModal: document.querySelector("#settings-modal"),
+  settingsClose: document.querySelector("#settings-close"),
 };
 
 function makeElement(tag, className, text) {
@@ -57,13 +64,13 @@ function setConnection(online, label) {
 
 async function api(path, options = {}) {
   const request = { ...options, headers: { ...(options.headers || {}) } };
-  if (request.body) {
-    request.headers["Content-Type"] = "application/json";
-  }
+  if (request.body) request.headers["Content-Type"] = "application/json";
   const response = await fetch(path, request);
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(payload.error || "Die Anfrage ist fehlgeschlagen.");
+    const error = new Error(payload.error || "Die Anfrage ist fehlgeschlagen.");
+    error.status = response.status;
+    throw error;
   }
   return payload;
 }
@@ -109,6 +116,7 @@ function render() {
   renderLists();
   renderHeading();
   renderStores();
+  renderStoreManagement();
   renderItems();
   updateSuggestions();
 }
@@ -139,8 +147,7 @@ function renderHeading() {
   const list = selectedList();
   if (!list) return;
   elements.listTitle.textContent = list.name;
-  const count = state.data.items.length;
-  elements.itemCount.textContent = `${count} ${count === 1 ? "Artikel" : "Artikel"}`;
+  elements.itemCount.textContent = `${state.data.items.length} Artikel`;
 }
 
 function renderStores() {
@@ -158,32 +165,31 @@ function renderStores() {
   elements.storeSelect.replaceChildren(fragment);
   elements.storeSelect.disabled = Boolean(activeRun) || list.stores.length === 0;
   elements.runButton.disabled = state.busy || (!activeRun && !store);
-  elements.runButton.textContent = activeRun ? "Einkauf abschließen" : "Einkauf starten";
-  elements.runButton.classList.toggle("button-finish", Boolean(activeRun));
+  elements.runButton.textContent = activeRun ? "Fertig" : "Start";
+  elements.runButton.title = activeRun ? "Einkauf abschließen" : "Einkauf starten";
+  elements.runButton.setAttribute("aria-label", elements.runButton.title);
   elements.cancelRunButton.hidden = !activeRun;
   elements.cancelRunButton.disabled = state.busy;
-
-  if (activeRun) {
-    elements.storeHint.textContent = `Einkauf bei ${activeRun.store_name}: Hake die Artikel in deiner tatsächlichen Reihenfolge ab. Beim Abschließen lernt die Familie die Reihenfolge.`;
-    elements.learningSummary.textContent = "Einkauf läuft";
-  } else if (store) {
-    elements.storeHint.textContent = "Wähle den Laden und starte den Einkauf. Die Artikel werden schon jetzt passend sortiert angezeigt.";
-    elements.learningSummary.textContent = store.learning_count
-      ? `${store.learning_count} ${store.learning_count === 1 ? "Einkauf" : "Einkäufe"} gelernt`
-      : "Noch nicht gelernt";
-  } else {
-    elements.storeHint.textContent = "Füge unter „Läden verwalten“ zuerst einen Laden hinzu.";
-    elements.learningSummary.textContent = "";
-  }
-
-  renderStoreManagement(list, activeRun);
+  elements.storeHint.textContent = activeRun
+    ? "Hake die Artikel in deiner tatsächlichen Reihenfolge ab."
+    : store
+      ? ""
+      : "Füge über die Einstellungen einen Laden hinzu.";
 }
 
-function renderStoreManagement(list, activeRun) {
+function renderStoreManagement() {
+  const list = selectedList();
+  if (!list) return;
+  const activeRun = state.data.active_run;
+  elements.settingsListName.textContent = list.name;
   const fragment = document.createDocumentFragment();
   for (const store of list.stores) {
     const row = makeElement("div", "store-row");
-    row.append(makeElement("span", "", store.name));
+    row.append(makeElement("span", "store-name", store.name));
+    const learningText = store.learning_count
+      ? `${store.learning_count} ${store.learning_count === 1 ? "Einkauf" : "Einkäufe"} gelernt`
+      : "Noch nicht gelernt";
+    row.append(makeElement("span", "store-learning", learningText));
     const remove = makeElement("button", "icon-button", "×");
     remove.type = "button";
     remove.title = `${store.name} entfernen`;
@@ -200,6 +206,9 @@ function renderStoreManagement(list, activeRun) {
     row.append(remove);
     fragment.append(row);
   }
+  if (!list.stores.length) {
+    fragment.append(makeElement("p", "settings-description", "Noch keine Läden angelegt."));
+  }
   elements.storeList.replaceChildren(fragment);
 }
 
@@ -211,6 +220,7 @@ function renderItems() {
     const row = makeElement("li", "item-row");
     row.classList.toggle("checked", item.checked);
     row.dataset.itemId = String(item.id);
+    row.dataset.lastPurchasedAt = item.last_purchased_at || "";
 
     const checkbox = makeElement("input", "item-checkbox");
     checkbox.type = "checkbox";
@@ -227,14 +237,10 @@ function renderItems() {
       });
     });
 
-    const position = makeElement("span", "position-badge", String(item.position));
-    position.title = item.learned ? "Gelernte Position" : "Neue Position";
     const copy = makeElement("div", "item-copy");
     copy.append(makeElement("span", "item-name", item.name));
     if (item.quantity) copy.append(makeElement("span", "item-quantity", item.quantity));
-    row.append(checkbox, position, copy);
-
-    if (!item.learned) row.append(makeElement("span", "new-badge", "neu"));
+    row.append(checkbox, copy);
 
     const remove = makeElement("button", "icon-button", "×");
     remove.type = "button";
@@ -253,46 +259,100 @@ function renderItems() {
   elements.itemList.replaceChildren(fragment);
   elements.emptyState.hidden = state.data.items.length > 0;
   elements.sortHint.textContent = activeRun
-    ? "Reihenfolge wird beim Abschluss gelernt"
+    ? `Lernt für ${activeRun.store_name}`
     : store
       ? `Sortiert für ${store.name}`
-      : "Noch kein Laden ausgewählt";
+      : "Kein Laden ausgewählt";
 }
 
 function normalize(value) {
   return value.normalize("NFKC").trim().toLocaleLowerCase("de-DE");
 }
 
+function hideSuggestions() {
+  elements.suggestionList.hidden = true;
+  elements.itemName.setAttribute("aria-expanded", "false");
+  elements.itemName.removeAttribute("aria-activedescendant");
+  state.suggestionIndex = -1;
+}
+
+function updateSuggestionSelection() {
+  const options = elements.suggestionList.querySelectorAll(".suggestion-option");
+  options.forEach((option, index) => {
+    const selected = index === state.suggestionIndex;
+    option.classList.toggle("active", selected);
+    option.setAttribute("aria-selected", String(selected));
+    if (selected) {
+      elements.itemName.setAttribute("aria-activedescendant", option.id);
+      option.scrollIntoView({ block: "nearest" });
+    }
+  });
+  if (state.suggestionIndex < 0) elements.itemName.removeAttribute("aria-activedescendant");
+}
+
 function updateSuggestions() {
   if (!state.data) return;
   const query = normalize(elements.itemName.value);
-  const matches = state.data.suggestions
-    .filter((name) => !query || normalize(name).includes(query))
-    .slice(0, 8);
+  const activeNames = new Set(state.data.items.map((item) => normalize(item.name)));
+  const catalog = state.data.catalog || state.data.suggestions.map((name) => ({
+    name,
+    last_purchased_at: null,
+  }));
+  const matches = catalog
+    .filter((item) => !activeNames.has(normalize(item.name)))
+    .filter((item) => !query || normalize(item.name).includes(query))
+    .sort((first, second) => {
+      const firstPrefix = normalize(first.name).startsWith(query);
+      const secondPrefix = normalize(second.name).startsWith(query);
+      if (firstPrefix !== secondPrefix) return firstPrefix ? -1 : 1;
+      return first.name.localeCompare(second.name, "de");
+    })
+    .slice(0, 6);
+  state.currentSuggestions = matches;
+  state.suggestionIndex = -1;
   const fragment = document.createDocumentFragment();
-  for (const name of matches) {
-    const option = makeElement("option");
-    option.value = name;
+  matches.forEach((item, index) => {
+    const option = makeElement("button", "suggestion-option");
+    option.type = "button";
+    option.id = `suggestion-${index}`;
+    option.setAttribute("role", "option");
+    option.setAttribute("aria-selected", "false");
+    option.dataset.lastPurchasedAt = item.last_purchased_at || "";
+    option.append(
+      makeElement("span", "suggestion-name", item.name),
+      makeElement("span", "suggestion-add", "+"),
+    );
+    option.addEventListener("mousedown", (event) => event.preventDefault());
+    option.addEventListener("click", () => {
+      void addItem(item.name, elements.itemQuantity.value);
+    });
     fragment.append(option);
-  }
-  elements.suggestions.replaceChildren(fragment);
+  });
+  elements.suggestionList.replaceChildren(fragment);
+  const visible = Boolean(query) && matches.length > 0 && document.activeElement === elements.itemName;
+  elements.suggestionList.hidden = !visible;
+  elements.itemName.setAttribute("aria-expanded", String(visible));
+  if (!visible) elements.itemName.removeAttribute("aria-activedescendant");
 }
 
 async function perform(action) {
-  if (state.busy) return;
+  if (state.busy) return false;
   state.busy = true;
   updateBusyState();
+  let succeeded = false;
   try {
     await action();
+    succeeded = true;
   } catch (error) {
     showError(error.message || "Etwas ist schiefgelaufen.");
-    setConnection(false, "Verbindung prüfen");
+    if (!error.status || error.status >= 500) setConnection(false, "Verbindung prüfen");
     if (state.data) render();
   } finally {
     state.busy = false;
     updateBusyState();
     if (state.data) render();
   }
+  return succeeded;
 }
 
 function updateBusyState() {
@@ -302,22 +362,92 @@ function updateBusyState() {
   elements.storeForm.querySelector("button").disabled = state.busy;
 }
 
-elements.addForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const name = elements.itemName.value;
-  const quantity = elements.itemQuantity.value;
-  await perform(async () => {
+async function addItem(name, quantity) {
+  const succeeded = await perform(async () => {
     await api("/api/items", {
       method: "POST",
       body: JSON.stringify({ list_id: state.selectedListId, name, quantity }),
     });
-    elements.addForm.reset();
     await refresh(true);
-    elements.itemName.focus();
   });
+  if (!succeeded) return;
+  elements.addForm.reset();
+  state.currentSuggestions = [];
+  hideSuggestions();
+  elements.itemName.focus();
+}
+
+function openSettings() {
+  state.settingsPreviousFocus = document.activeElement;
+  renderStoreManagement();
+  elements.settingsModal.hidden = false;
+  document.body.classList.add("modal-open");
+  elements.settingsClose.focus();
+}
+
+function closeSettings() {
+  elements.settingsModal.hidden = true;
+  document.body.classList.remove("modal-open");
+  state.settingsPreviousFocus?.focus();
+}
+
+function keepFocusInSettings(event) {
+  if (event.key !== "Tab" || elements.settingsModal.hidden) return;
+  const focusable = [...elements.settingsModal.querySelectorAll("button:not(:disabled), input:not(:disabled), select:not(:disabled), [tabindex='0']")]
+    .filter((node) => node.offsetParent !== null);
+  if (!focusable.length) return;
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
+elements.addForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const name = elements.itemName.value;
+  if (!name.trim()) return;
+  await addItem(name, elements.itemQuantity.value);
 });
 
 elements.itemName.addEventListener("input", updateSuggestions);
+elements.itemName.addEventListener("focus", () => {
+  if (elements.itemName.value.trim()) updateSuggestions();
+});
+elements.itemName.addEventListener("blur", () => {
+  window.setTimeout(hideSuggestions, 120);
+});
+elements.itemName.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    hideSuggestions();
+    return;
+  }
+  if (["ArrowDown", "ArrowUp"].includes(event.key) && state.currentSuggestions.length) {
+    event.preventDefault();
+    if (elements.suggestionList.hidden) updateSuggestions();
+    if (elements.suggestionList.hidden) return;
+    const direction = event.key === "ArrowDown" ? 1 : -1;
+    const count = state.currentSuggestions.length;
+    state.suggestionIndex = state.suggestionIndex < 0
+      ? direction === 1 ? 0 : count - 1
+      : (state.suggestionIndex + direction + count) % count;
+    updateSuggestionSelection();
+    return;
+  }
+  if (event.key === "Enter" && !elements.suggestionList.hidden && state.suggestionIndex >= 0) {
+    event.preventDefault();
+    const selected = state.currentSuggestions[state.suggestionIndex];
+    void addItem(selected.name, elements.itemQuantity.value);
+  }
+});
+
+document.addEventListener("pointerdown", (event) => {
+  if (!elements.autocomplete.contains(event.target)) hideSuggestions();
+});
 
 elements.storeSelect.addEventListener("change", async () => {
   state.selectedStoreId = Number(elements.storeSelect.value);
@@ -354,15 +484,28 @@ elements.cancelRunButton.addEventListener("click", async () => {
 elements.storeForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const name = elements.storeName.value;
-  await perform(async () => {
+  const succeeded = await perform(async () => {
     const result = await api("/api/stores", {
       method: "POST",
       body: JSON.stringify({ list_id: state.selectedListId, name }),
     });
     state.selectedStoreId = result.id;
-    elements.storeForm.reset();
     await refresh(true);
   });
+  if (succeeded) {
+    elements.storeForm.reset();
+    elements.storeName.focus();
+  }
+});
+
+elements.settingsButton.addEventListener("click", openSettings);
+elements.settingsClose.addEventListener("click", closeSettings);
+elements.settingsModal.addEventListener("click", (event) => {
+  if (event.target === elements.settingsModal) closeSettings();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !elements.settingsModal.hidden) closeSettings();
+  keepFocusInSettings(event);
 });
 
 document.addEventListener("visibilitychange", () => {

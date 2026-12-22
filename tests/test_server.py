@@ -80,6 +80,7 @@ class ServerTest(unittest.TestCase):
 
         _, active_state, _ = self.request("GET", "/api/state")
         self.assertTrue(active_state["items"][0]["checked"])
+        self.assertIsNotNone(active_state["items"][0]["last_purchased_at"])
         self.assertEqual(active_state["active_run"]["id"], run["id"])
 
         status, _, _ = self.request("POST", f"/api/runs/{run['id']}/finish", {})

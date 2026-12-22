@@ -7,7 +7,7 @@ services:
       PORT: 8080
       DATABASE_PATH: /data/smartshopping.db
     ports:
-      - "${BIND_ADDRESS:-127.0.0.1}:8080:8080"
+      - "${BIND_ADDRESS:-127.0.0.1}:8082:8080"
     volumes:
       - smartshopping-data:/data
 

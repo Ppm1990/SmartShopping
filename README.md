@@ -24,7 +24,7 @@ Vorausgesetzt werden Docker und das Docker-Compose-Plugin. Für ein Git-Deployme
 docker compose up --build
 ```
 
-Danach ist die App unter [http://localhost:8080](http://localhost:8080) erreichbar. Beim ersten Start wird eine SQLite-Datenbank im benannten Volume `smartshopping-data` angelegt. Die Daten bleiben bei einem Neustart erhalten.
+Danach ist die App unter [http://localhost:8082](http://localhost:8082) erreichbar. Beim ersten Start wird eine SQLite-Datenbank im benannten Volume `smartshopping-data` angelegt. Die Daten bleiben bei einem Neustart erhalten.
 
 Zum Stoppen:
 

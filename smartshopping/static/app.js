@@ -9,6 +9,8 @@ const state = {
   currentSuggestions: [],
   suggestionIndex: -1,
   settingsPreviousFocus: null,
+  pressTimer: null,
+  pressStart: null,
 };
 
 const elements = {
@@ -38,6 +40,9 @@ const elements = {
   settingsButton: document.querySelector("#settings-button"),
   settingsModal: document.querySelector("#settings-modal"),
   settingsClose: document.querySelector("#settings-close"),
+  itemInfoPopup: document.querySelector("#item-info-popup"),
+  itemInfoName: document.querySelector("#item-info-name"),
+  itemInfoPurchase: document.querySelector("#item-info-purchase"),
 };
 
 function makeElement(tag, className, text) {
@@ -244,15 +249,32 @@ function renderItems() {
       });
     });
 
-    const copy = makeElement("div", "item-copy");
+    const copy = makeElement("div", "item-copy item-info-trigger");
+    copy.title = "Lange drücken für Artikelinfos";
+    copy.tabIndex = 0;
+    copy.setAttribute("role", "button");
+    copy.setAttribute("aria-label", `${item.name}: Info durch langes Drücken anzeigen`);
     const nameLine = makeElement("div", "item-name-line");
     nameLine.append(makeElement("span", "item-name", item.name));
     if (item.quantity) nameLine.append(makeElement("span", "item-quantity", item.quantity));
     copy.append(nameLine);
-    const lastPurchased = formatPurchaseDate(item.last_purchased_at);
-    if (lastPurchased) {
-      copy.append(makeElement("span", "item-last-purchased", `zuletzt: ${lastPurchased}`));
-    }
+    copy.addEventListener("pointerdown", (event) => startItemInfoPress(item, event));
+    copy.addEventListener("pointermove", moveItemInfoPress);
+    copy.addEventListener("pointerleave", cancelItemInfoPress);
+    copy.addEventListener("contextmenu", (event) => event.preventDefault());
+    copy.addEventListener("keydown", (event) => {
+      if ([" ", "Enter"].includes(event.key)) {
+        event.preventDefault();
+        if (!event.repeat) startItemInfoPress(item, event);
+      }
+    });
+    copy.addEventListener("keyup", (event) => {
+      if ([" ", "Enter"].includes(event.key)) {
+        event.preventDefault();
+        cancelItemInfoPress();
+      }
+    });
+    copy.addEventListener("blur", cancelItemInfoPress);
     row.append(checkbox, copy);
 
     const remove = makeElement("button", "icon-button", "×");
@@ -294,6 +316,41 @@ function formatPurchaseDate(value) {
     year: "numeric",
     timeZone: "Europe/Berlin",
   }).format(date);
+}
+
+function showItemInfo(item) {
+  const lastPurchased = formatPurchaseDate(item.last_purchased_at);
+  elements.itemInfoName.textContent = item.name;
+  elements.itemInfoPurchase.textContent = lastPurchased
+    ? `Zuletzt gekauft: ${lastPurchased}`
+    : "Noch nicht gekauft";
+  elements.itemInfoPopup.hidden = false;
+}
+
+function cancelItemInfoPress() {
+  if (state.pressTimer !== null) {
+    window.clearTimeout(state.pressTimer);
+    state.pressTimer = null;
+  }
+  state.pressStart = null;
+  elements.itemInfoPopup.hidden = true;
+}
+
+function startItemInfoPress(item, event) {
+  if (event.pointerType === "mouse" && event.button !== 0) return;
+  cancelItemInfoPress();
+  state.pressStart = { x: event.clientX || 0, y: event.clientY || 0 };
+  state.pressTimer = window.setTimeout(() => {
+    state.pressTimer = null;
+    showItemInfo(item);
+  }, 550);
+}
+
+function moveItemInfoPress(event) {
+  if (!state.pressStart) return;
+  const deltaX = (event.clientX || 0) - state.pressStart.x;
+  const deltaY = (event.clientY || 0) - state.pressStart.y;
+  if (Math.hypot(deltaX, deltaY) > 10) cancelItemInfoPress();
 }
 
 function hideSuggestions() {
@@ -471,6 +528,10 @@ elements.itemName.addEventListener("keydown", (event) => {
     void addItem(selected.name, elements.itemQuantity.value);
   }
 });
+
+document.addEventListener("pointerup", cancelItemInfoPress);
+document.addEventListener("pointercancel", cancelItemInfoPress);
+window.addEventListener("blur", cancelItemInfoPress);
 
 document.addEventListener("pointerdown", (event) => {
   if (!elements.autocomplete.contains(event.target)) hideSuggestions();

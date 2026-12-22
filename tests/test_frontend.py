@@ -79,12 +79,12 @@ class FrontendTest(unittest.TestCase):
         self.assertIn("event.key === \"Enter\"", self.javascript)
 
     def test_frontend_files_are_versioned(self):
-        self.assertIn("/static/app.js?v=0.3.0", self.html)
-        self.assertIn("/static/styles.css?v=0.3.0", self.html)
-        self.assertIn("SmartShopping 0.3.0", self.html)
+        self.assertIn("/static/app.js?v=0.3.1", self.html)
+        self.assertIn("/static/styles.css?v=0.3.1", self.html)
+        self.assertIn("SmartShopping 0.3.1", self.html)
 
     def test_docker_image_is_versioned_for_rebuilds(self):
-        self.assertIn("image: smartshopping:0.3.0", self.compose)
+        self.assertIn("image: smartshopping:0.3.1", self.compose)
         self.assertIn("pull_policy: build", self.compose)
 
     def test_position_numbers_are_not_displayed(self):
@@ -100,15 +100,24 @@ class FrontendTest(unittest.TestCase):
         self.assertIn(".mobile-list-picker", self.css)
         self.assertIn("grid-template-columns: auto minmax(0, 1fr)", self.css)
 
-    def test_last_purchased_attribute_is_available_for_later_details(self):
+    def test_last_purchased_info_opens_on_long_press(self):
+        self.assertIn("item-info-popup", self.parser.ids)
         self.assertIn("row.dataset.lastPurchasedAt = item.last_purchased_at", self.javascript)
-        self.assertIn("option.dataset.lastPurchasedAt = item.last_purchased_at", self.javascript)
         self.assertIn("function formatPurchaseDate", self.javascript)
         self.assertIn("timeZone: \"Europe/Berlin\"", self.javascript)
-        self.assertIn("item-last-purchased", self.javascript)
-        self.assertIn("item-last-purchased", self.css)
-        self.assertIn("zuletzt: ${lastPurchased}", self.javascript)
-        self.assertIn("Zuletzt gekauft", self.html)
+        self.assertIn("function startItemInfoPress", self.javascript)
+        self.assertIn("}, 550);", self.javascript)
+        self.assertIn("Zuletzt gekauft: ${lastPurchased}", self.javascript)
+        self.assertNotIn("item-last-purchased", self.javascript)
+        self.assertNotIn("item-last-purchased", self.css)
+
+    def test_long_press_popup_closes_on_release(self):
+        self.assertIn("function cancelItemInfoPress", self.javascript)
+        self.assertIn("document.addEventListener(\"pointerup\", cancelItemInfoPress)", self.javascript)
+        self.assertIn("document.addEventListener(\"pointercancel\", cancelItemInfoPress)", self.javascript)
+        self.assertIn("copy.addEventListener(\"pointerleave\", cancelItemInfoPress)", self.javascript)
+        self.assertIn("elements.itemInfoPopup.hidden = true", self.javascript)
+        self.assertIn("pointer-events: none", self.css)
 
     def test_all_javascript_id_selectors_exist(self):
         selectors = set(re.findall(r'querySelector\("#([^"]+)"\)', self.javascript))

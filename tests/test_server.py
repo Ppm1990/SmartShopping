@@ -52,6 +52,11 @@ class ServerTest(unittest.TestCase):
         self.assertIn(b"<title>SmartShopping</title>", payload)
         self.assertIn("Content-Security-Policy", headers)
         self.assertEqual(headers["X-Content-Type-Options"], "nosniff")
+        self.assertEqual(headers["Cache-Control"], "no-store")
+
+        status, _, headers = self.request("GET", "/static/app.js?v=0.2.0")
+        self.assertEqual(status, 200)
+        self.assertEqual(headers["Cache-Control"], "no-store")
 
     def test_http_shopping_workflow(self):
         status, state, _ = self.request("GET", "/api/state")

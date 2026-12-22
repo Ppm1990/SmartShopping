@@ -157,6 +157,47 @@ class DatabaseTest(unittest.TestCase):
         store = next(item for item in list_data["stores"] if item["id"] == store_id)
         self.assertEqual(store["learning_count"], 0)
 
+    def test_last_purchased_at_is_saved_and_preserved(self):
+        list_id = self.list_id()
+        store_id = self.store_id("Supermarkt", "REWE Stadt A")
+        item_ids = self.add_items(["Milch"], list_id)
+        initial = self.database.get_state(list_id, store_id)
+        self.assertIsNone(initial["items"][0]["last_purchased_at"])
+
+        run_id = self.database.start_run(list_id, store_id)["id"]
+        self.database.set_checked(run_id, item_ids["Milch"], True)
+        checked = self.database.get_state(list_id, store_id)
+        purchased_at = checked["items"][0]["last_purchased_at"]
+        self.assertIsNotNone(purchased_at)
+        catalog_entry = next(
+            item for item in checked["catalog"] if item["name"] == "Milch"
+        )
+        self.assertEqual(catalog_entry["last_purchased_at"], purchased_at)
+
+        self.database.finish_run(run_id)
+        finished = self.database.get_state(list_id, store_id)
+        self.assertEqual(finished["items"], [])
+        catalog_entry = next(
+            item for item in finished["catalog"] if item["name"] == "Milch"
+        )
+        self.assertEqual(catalog_entry["last_purchased_at"], purchased_at)
+
+        self.database.add_item(list_id, "Milch")
+        reactivated = self.database.get_state(list_id, store_id)
+        self.assertEqual(reactivated["items"][0]["last_purchased_at"], purchased_at)
+
+    def test_existing_database_is_migrated_for_last_purchased_at(self):
+        with sqlite3.connect(self.database_path) as connection:
+            connection.execute("ALTER TABLE items DROP COLUMN last_purchased_at")
+
+        migrated = Database(self.database_path)
+        with sqlite3.connect(self.database_path) as connection:
+            columns = {
+                row[1] for row in connection.execute("PRAGMA table_info(items)").fetchall()
+            }
+        self.assertIn("last_purchased_at", columns)
+        self.assertIn("catalog", migrated.get_state())
+
     def test_run_validation(self):
         list_id = self.list_id()
         other_list_id = self.list_id("Drogerie")

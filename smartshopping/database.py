@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS items (
     quantity TEXT NOT NULL DEFAULT '',
     active INTEGER NOT NULL DEFAULT 1,
     checked INTEGER NOT NULL DEFAULT 0,
+    last_purchased_at TEXT,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(list_id, normalized_name)
 );
@@ -165,6 +166,12 @@ class Database:
             connection.execute("PRAGMA journal_mode = WAL")
             connection.executescript(SCHEMA)
         with self._connection(write=True) as connection:
+            item_columns = {
+                row["name"]
+                for row in connection.execute("PRAGMA table_info(items)").fetchall()
+            }
+            if "last_purchased_at" not in item_columns:
+                connection.execute("ALTER TABLE items ADD COLUMN last_purchased_at TEXT")
             if connection.execute("SELECT COUNT(*) FROM lists").fetchone()[0] == 0:
                 self._seed(connection)
 
@@ -232,6 +239,7 @@ class Database:
                     "selected_store_id": None,
                     "items": [],
                     "suggestions": [],
+                    "catalog": [],
                     "active_run": None,
                 }
 
@@ -267,7 +275,8 @@ class Database:
 
             item_rows = connection.execute(
                 """
-                SELECT id, name, quantity, checked, normalized_name, created_at
+                SELECT id, name, quantity, checked, normalized_name, created_at,
+                    last_purchased_at
                 FROM items
                 WHERE list_id = ? AND active = 1
                 ORDER BY created_at, id
@@ -278,7 +287,7 @@ class Database:
             sorted_items = self._sort_items(connection, selected_store_id, items)
             suggestion_rows = connection.execute(
                 """
-                SELECT name FROM items
+                SELECT id, name, last_purchased_at FROM items
                 WHERE list_id = ?
                 ORDER BY name COLLATE NOCASE, id
                 LIMIT 100
@@ -292,6 +301,7 @@ class Database:
                 "selected_store_id": selected_store_id,
                 "items": sorted_items,
                 "suggestions": [row["name"] for row in suggestion_rows],
+                "catalog": [dict(row) for row in suggestion_rows],
                 "active_run": active_run,
             }
 
@@ -339,6 +349,7 @@ class Database:
                     "quantity": item["quantity"],
                     "checked": bool(item["checked"]),
                     "learned": stat is not None,
+                    "last_purchased_at": item["last_purchased_at"],
                     "position": position,
                 }
             )
@@ -473,7 +484,12 @@ class Database:
             ).fetchone()
             if checked:
                 connection.execute(
-                    "UPDATE items SET checked = 1 WHERE id = ?", (item_id,)
+                    """
+                    UPDATE items
+                    SET checked = 1, last_purchased_at = CURRENT_TIMESTAMP
+                    WHERE id = ?
+                    """,
+                    (item_id,),
                 )
                 if not existing:
                     sequence = connection.execute(

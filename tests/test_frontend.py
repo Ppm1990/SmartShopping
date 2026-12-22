@@ -1,0 +1,98 @@
+import re
+import unittest
+from html.parser import HTMLParser
+from pathlib import Path
+
+
+VOID_ELEMENTS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+
+
+class FrontendParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ids = set()
+        self.classes = set()
+        self.parents = {}
+        self.tags = []
+        self.stack = []
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        element_id = attributes.get("id")
+        self.tags.append(tag)
+        if element_id:
+            self.assert_unique_id(element_id)
+            self.ids.add(element_id)
+            self.parents[element_id] = [
+                parent_id for _, parent_id in self.stack if parent_id
+            ]
+        for class_name in attributes.get("class", "").split():
+            self.classes.add(class_name)
+        if tag not in VOID_ELEMENTS:
+            self.stack.append((tag, element_id))
+
+    def handle_endtag(self, tag):
+        for index in range(len(self.stack) - 1, -1, -1):
+            if self.stack[index][0] == tag:
+                del self.stack[index:]
+                break
+
+    def assert_unique_id(self, element_id):
+        if element_id in self.ids:
+            raise AssertionError(f"Doppelte HTML-ID: {element_id}")
+
+
+class FrontendTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        static = Path(__file__).parents[1] / "smartshopping" / "static"
+        cls.html = (static / "index.html").read_text()
+        cls.javascript = (static / "app.js").read_text()
+        cls.css = (static / "styles.css").read_text()
+        cls.parser = FrontendParser()
+        cls.parser.feed(cls.html)
+
+    def test_settings_contains_store_management(self):
+        self.assertIn("settings-modal", self.parser.ids)
+        self.assertIn("settings-button", self.parser.ids)
+        self.assertIn("settings-modal", self.parser.parents["store-form"])
+        self.assertEqual(self.parser.parents["store-form"], ["settings-modal"])
+        self.assertIn("list-panel", self.parser.classes)
+        self.assertNotIn("store-panel", self.parser.classes)
+        self.assertNotIn("add-panel", self.parser.classes)
+        self.assertNotIn("items-panel", self.parser.classes)
+
+    def test_article_and_quantity_share_one_responsive_row(self):
+        self.assertIn("add-form", self.parser.parents["item-name"])
+        self.assertIn("add-form", self.parser.parents["item-quantity"])
+        self.assertIn("grid-template-columns: minmax(0, 1fr) 140px auto", self.css)
+        self.assertIn("grid-template-columns: minmax(0, 1fr) 92px 42px", self.css)
+
+    def test_suggestions_add_directly_and_clear_the_form(self):
+        self.assertIn("suggestion-list", self.parser.ids)
+        self.assertNotIn("datalist", self.parser.tags)
+        self.assertIn("option.addEventListener(\"click\"", self.javascript)
+        self.assertIn("void addItem(item.name, elements.itemQuantity.value)", self.javascript)
+        self.assertIn("elements.addForm.reset()", self.javascript)
+        self.assertIn("hideSuggestions()", self.javascript)
+        self.assertIn("event.key === \"Enter\"", self.javascript)
+
+    def test_position_numbers_are_not_displayed(self):
+        self.assertNotIn("position-badge", self.html)
+        self.assertNotIn("position-badge", self.javascript)
+        self.assertNotIn("position-badge", self.css)
+        self.assertNotIn("item.position", self.javascript)
+
+    def test_last_purchased_attribute_is_available_for_later_details(self):
+        self.assertIn("row.dataset.lastPurchasedAt = item.last_purchased_at", self.javascript)
+        self.assertIn("option.dataset.lastPurchasedAt = item.last_purchased_at", self.javascript)
+        self.assertIn("Zuletzt gekauft", self.html)
+
+    def test_all_javascript_id_selectors_exist(self):
+        selectors = set(re.findall(r'querySelector\("#([^"]+)"\)', self.javascript))
+        self.assertEqual(selectors - self.parser.ids, set())
+        self.assertIn("autocomplete", self.parser.classes)
+
+
+if __name__ == "__main__":
+    unittest.main()

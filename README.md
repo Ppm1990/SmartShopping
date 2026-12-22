@@ -18,7 +18,7 @@ Neue Artikel stehen zunächst hinter den bereits gelernten Artikeln. Die Reihenf
 
 ## Mit Docker starten
 
-Vorausgesetzt werden Docker und das Docker-Compose-Plugin.
+Vorausgesetzt werden Docker und das Docker-Compose-Plugin. Für ein Git-Deployment in Portainer ist als **Compose path** `docker-compose.yml` einzutragen; die Datei liegt im Repository-Stammverzeichnis.
 
 ```bash
 docker compose up --build

@@ -20,7 +20,7 @@ Neue Artikel stehen zunächst hinter den bereits gelernten Artikeln. Die Reihenf
 
 ## Mit Docker starten
 
-Vorausgesetzt werden Docker und das Docker-Compose-Plugin. Für ein Git-Deployment in Portainer ist als **Compose path** `docker-compose.yml` einzutragen; die Datei liegt im Repository-Stammverzeichnis.
+Vorausgesetzt werden Docker und das Docker-Compose-Plugin. Für ein Git-Deployment in Portainer ist als **Compose path** `docker-compose.yml` einzutragen; die Datei liegt im Repository-Stammverzeichnis. Das Image ist mit `smartshopping:0.2.0` versioniert, damit Portainer bei einer neuen Version einen neuen Build erstellt. Bei künftigen Releases wird dieses Tag erhöht. Die laufende Version zeigt `/api/health`.
 
 ```bash
 docker compose up --build

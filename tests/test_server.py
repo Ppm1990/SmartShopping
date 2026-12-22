@@ -45,7 +45,7 @@ class ServerTest(unittest.TestCase):
     def test_health_and_frontend_are_served_on_loopback(self):
         status, payload, _ = self.request("GET", "/api/health")
         self.assertEqual(status, 200)
-        self.assertEqual(payload, {"status": "ok"})
+        self.assertEqual(payload, {"status": "ok", "version": "0.2.0"})
 
         status, payload, headers = self.request("GET", "/")
         self.assertEqual(status, 200)

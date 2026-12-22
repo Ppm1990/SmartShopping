@@ -1,0 +1,86 @@
+# SmartShopping
+
+Ein erster gemeinsamer Einkaufszettel-Prototyp für die Familie. Die Web-App verwaltet getrennte Listen für Supermarkt, Drogerie, Baumarkt und Apotheke. Der konkrete Laden wird erst beim Einkaufsstart ausgewählt; jede Filiale hat ihr eigenes, gemeinsam genutztes Sortierprofil.
+
+## Funktionen
+
+- Vier vorgegebene Listen mit Beispiel-Läden und Artikelvorschlägen
+- Autovervollständigung, auch für bereits erledigte Artikel
+- Artikel mit optionaler Mengenangabe hinzufügen und entfernen
+- Eigene Läden je Liste anlegen und löschen
+- Einkaufsmodus mit Abhaken in der tatsächlichen Reihenfolge
+- Getrenntes Sortierlernen pro Filiale, beispielsweise REWE Stadt A und ALDI Stadt B
+- Gemeinsame Aktualisierung aller verbundenen Geräte durch automatische Abfrage alle drei Sekunden
+- Beim Abschließen verschwinden erledigte Artikel von der aktiven Liste; nicht erledigte bleiben erhalten
+- Abgebrochene Einkäufe verändern das Sortierprofil nicht
+
+Neue Artikel stehen zunächst hinter den bereits gelernten Artikeln. Die Reihenfolge wird beim **Einkauf abschließen** gespeichert. Die mitgelieferten Läden und Artikel sind Beispiele und können über die Oberfläche entfernt werden.
+
+## Mit Docker starten
+
+Vorausgesetzt werden Docker und das Docker-Compose-Plugin.
+
+```bash
+docker compose up --build
+```
+
+Danach ist die App unter [http://localhost:8080](http://localhost:8080) erreichbar. Beim ersten Start wird eine SQLite-Datenbank im benannten Volume `smartshopping-data` angelegt. Die Daten bleiben bei einem Neustart erhalten.
+
+Zum Stoppen:
+
+```bash
+docker compose down
+```
+
+Das Volume und damit die Daten bleiben dabei erhalten.
+
+### Zugriff für die Familie im Heimnetz
+
+Standardmäßig ist der Port nur an `127.0.0.1` gebunden. Für den Zugriff von anderen Geräten im eigenen Heimnetz kann in einer lokalen `.env`-Datei die private IP-Adresse des Servers gesetzt werden:
+
+```bash
+BIND_ADDRESS=192.168.1.20
+```
+
+Danach starten:
+
+```bash
+docker compose up --build
+```
+
+Die Adresse muss zur tatsächlichen privaten Netzwerkkonfiguration passen. Der Prototyp hat **noch keine Benutzeranmeldung und kein HTTPS**. Deshalb nur in einem vertrauenswürdigen Heimnetz betreiben und nicht direkt ins Internet freigeben. Für einen produktiven Betrieb sind Anmeldung, HTTPS und eine Absicherung des Servers erforderlich.
+
+## Bedienen
+
+1. Links beziehungsweise oben eine Liste auswählen.
+2. Artikel oben eingeben; bekannte Artikel erscheinen als Vorschlag.
+3. Unter **Läden verwalten** bei Bedarf eigene Filialen anlegen.
+4. Den Laden auswählen und **Einkauf starten** wählen.
+5. Artikel in der tatsächlichen Reihenfolge abhaken, in der sie in den Wagen gelegt werden.
+6. **Einkauf abschließen** wählen. Die beobachtete Reihenfolge wird für genau diesen Laden gespeichert.
+
+## Ohne Docker entwickeln
+
+Python 3.12 oder neuer wird benötigt; es gibt keine externen Python-Pakete.
+
+```bash
+python3 -m smartshopping.server
+```
+
+Der Entwicklungsserver bindet standardmäßig nur an `127.0.0.1:8080`. Die Datenbank liegt dann unter `data/smartshopping.db`.
+
+## Tests
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+Die Tests decken Artikel-Normalisierung, Vorschläge, ladenbezogene Sortierprofile, gemeinsame Lernstände, Abbrechen und Abschließen von Einkäufen sowie den HTTP-Ablauf ab. Der HTTP-Testserver bindet ausschließlich an Loopback.
+
+## Bewusste Grenzen des Prototyps
+
+- Keine Benutzeranmeldung oder Rechteverwaltung
+- Keine Offline-Synchronisation
+- Keine verschlüsselte Übertragung
+- Ein einfacher Python-Webserver, noch kein produktionsreifer Application Server
+- Beispiel-Läden und Beispiel-Artikel sind keine vollständige Produktdatenbank

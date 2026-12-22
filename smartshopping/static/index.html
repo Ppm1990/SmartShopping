@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#175c45">
+  <meta name="description" content="Gemeinsame Einkaufslisten, die für jeden Laden die richtige Reihenfolge lernen.">
+  <title>SmartShopping</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">✓</span>
+      <div>
+        <h1>SmartShopping</h1>
+        <p>Gemeinsam einkaufen. Für jeden Laden richtig sortiert.</p>
+      </div>
+    </div>
+    <div class="sync-pill" id="sync-status" role="status">
+      <span class="sync-dot" aria-hidden="true"></span>
+      <span id="sync-label">Verbinde …</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <p class="eyebrow">Dein Haushalt</p>
+      <h2>Meine Listen</h2>
+      <nav id="list-nav" class="list-nav" aria-label="Einkaufslisten"></nav>
+      <div class="family-note">
+        <span aria-hidden="true">👨‍👩‍👧‍👦</span>
+        <p><strong>Familien-Modus</strong><br>Änderungen und Lernfortschritt werden automatisch geteilt.</p>
+      </div>
+    </aside>
+
+    <section class="content" aria-live="polite">
+      <div id="error-banner" class="error-banner" role="alert" hidden></div>
+
+      <section class="panel add-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Einkaufsliste</p>
+            <h2 id="list-title">Liste wird geladen …</h2>
+          </div>
+          <span id="item-count" class="count-badge"></span>
+        </div>
+        <form id="add-form" class="add-form">
+          <div class="field field-grow">
+            <label for="item-name">Was brauchst du?</label>
+            <input id="item-name" name="name" list="item-suggestions" placeholder="z. B. Kidn …" autocomplete="off" maxlength="120" required>
+            <datalist id="item-suggestions"></datalist>
+          </div>
+          <div class="field quantity-field">
+            <label for="item-quantity">Menge <span>optional</span></label>
+            <input id="item-quantity" name="quantity" placeholder="z. B. 2 Dosen" maxlength="80">
+          </div>
+          <button class="button button-primary add-button" type="submit">Hinzufügen</button>
+        </form>
+      </section>
+
+      <section class="panel store-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Einkauf starten</p>
+            <h2>Wo gehst du einkaufen?</h2>
+          </div>
+          <span id="learning-summary" class="learning-summary"></span>
+        </div>
+        <div class="store-controls">
+          <div class="field field-grow">
+            <label for="store-select">Laden</label>
+            <select id="store-select"></select>
+          </div>
+          <button id="run-button" class="button button-primary" type="button">Einkauf starten</button>
+          <button id="cancel-run-button" class="button button-secondary" type="button" hidden>Abbrechen</button>
+        </div>
+        <p id="store-hint" class="hint"></p>
+        <details class="store-management">
+          <summary>Läden verwalten</summary>
+          <div id="store-list" class="store-list"></div>
+          <form id="store-form" class="store-form">
+            <div class="field field-grow">
+              <label for="store-name">Neuen Laden hinzufügen</label>
+              <input id="store-name" maxlength="120" placeholder="z. B. REWE Stadt D" required>
+            </div>
+            <button class="button button-secondary" type="submit">Laden hinzufügen</button>
+          </form>
+        </details>
+      </section>
+
+      <section class="panel items-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Deine Reihenfolge</p>
+            <h2>Artikel</h2>
+          </div>
+          <span id="sort-hint" class="sort-hint"></span>
+        </div>
+        <ul id="item-list" class="item-list"></ul>
+        <div id="empty-state" class="empty-state" hidden>
+          <span class="empty-icon" aria-hidden="true">🧺</span>
+          <h3>Deine Liste ist noch leer</h3>
+          <p>Füge oben den ersten Artikel hinzu. Bekannte Artikel werden beim Tippen vorgeschlagen.</p>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="footer">SmartShopping Prototyp · Änderungen werden automatisch abgeglichen.</footer>
+</body>
+</html>
